@@ -1,4 +1,4 @@
-# RAG Documentation Evaluator
+## RAG Documentation Evaluator ##
 
 Sistema DocuRAG con evaluación de calidad para documentación técnica.
 
