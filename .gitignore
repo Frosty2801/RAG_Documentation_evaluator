@@ -3,11 +3,12 @@ __pycache__/
 *.pyo
 *.pyd
 .env
-.env.*
+.env.local
+.env.development
+.env.production
 *.db
 *.sqlite
 .DS_Store
 *.log
 .vscode/
 .venv/
-*.env

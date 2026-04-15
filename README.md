@@ -12,20 +12,27 @@ Sistema DocuRAG con evaluación de calidad para documentación técnica.
 - `generator/` : generación de respuestas RAG con LLM.
 - `evaluation/` : métricas y dataset de evaluación.
 - `ui/` : app Streamlit para preguntas y métricas.
+- `docs/` : carpeta recomendada para montar la documentación fuente.
 
 ## Cómo usar
 
 1. **Configura las variables de entorno**:
    
-   Copia el archivo de ejemplo y configura tu clave de OpenAI:
+   Usa el archivo de ejemplo y genera tu configuración local:
    ```bash
    cp .env.example .env
-   # Edita .env y añade tu OPENAI_API_KEY real
+   ```
+
+   El `.env.example` viene preparado para Ollama. Si prefieres OpenAI, edita `.env` y cambia:
+   ```bash
+   USE_OLLAMA=false
+   OPENAI_API_KEY=tu_clave_real
+   LLM_MODEL=gpt-3.5-turbo
    ```
 
    Verifica la configuración:
    ```bash
-   python check_env.py
+   python3 check_env.py
    ```
 
 2. Instala dependencias:
@@ -41,6 +48,8 @@ streamlit run ui/app.py
 ```
 
 4. Añade tus documentos en rutas accesibles y pregunta sobre ellos.
+   La interfaz carga por defecto `docs/test_document.md` y `README.md`, que ya vienen en este repositorio.
+   Puedes montar tus archivos dentro de `docs/` para mantenerlos organizados.
 
 ## Variables de entorno
 
@@ -84,7 +93,6 @@ Para usar modelos locales con Ollama:
 4. **Configura el proyecto**:
    ```bash
    cp .env.example .env
-   # El .env ya está configurado para usar Ollama por defecto
    ```
 
 El proyecto detectará automáticamente si usar Ollama o OpenAI basado en la variable `USE_OLLAMA`.

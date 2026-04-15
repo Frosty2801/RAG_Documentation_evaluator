@@ -16,14 +16,11 @@ DEFAULT_PROMPT = (
 
 class RAGGenerator:
     def __init__(self, model_name: str = None, temperature: float = 0.0):
-        # Determine which LLM to use based on environment or model_name
-        self.model_name = model_name or os.getenv("LLM_MODEL", "llama3:latest")
+        # Determine which LLM to use based on environment configuration.
+        use_ollama = os.getenv("USE_OLLAMA", "true").lower() == "true"
+        default_model = "llama3:latest" if use_ollama else "gpt-3.5-turbo"
+        self.model_name = model_name or os.getenv("LLM_MODEL", default_model)
         self.temperature = temperature
-
-        # Check if model_name contains 'ollama' or is a known Ollama model
-        ollama_models = ['llama3', 'llama2', 'mistral', 'codellama', 'gemma', 'phi']
-        use_ollama = any(ollama_model in self.model_name.lower() for ollama_model in ollama_models) or \
-                    os.getenv("USE_OLLAMA", "true").lower() == "true"
 
         if use_ollama:
             # Use Ollama for local models

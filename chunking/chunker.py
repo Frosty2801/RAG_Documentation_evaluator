@@ -5,8 +5,18 @@ from typing import List
 def split_by_headers(text: str) -> List[str]:
     # Use markdown headers as natural section boundaries.
     header_pattern = re.compile(r"(?m)^#{1,6}\s+.*$")
-    splits = header_pattern.split(text)
-    return [chunk.strip() for chunk in splits if chunk.strip()]
+    matches = list(header_pattern.finditer(text))
+    if not matches:
+        return [text.strip()] if text.strip() else []
+
+    blocks = []
+    for index, match in enumerate(matches):
+        start = match.start()
+        end = matches[index + 1].start() if index + 1 < len(matches) else len(text)
+        block = text[start:end].strip()
+        if block:
+            blocks.append(block)
+    return blocks
 
 
 def chunk_text(text: str, chunk_size: int = 800, overlap: int = 150) -> List[str]:

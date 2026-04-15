@@ -1,4 +1,5 @@
 import json
+import os
 import re
 from pathlib import Path
 from typing import List, Dict, Optional
@@ -11,14 +12,7 @@ from chunking.chunker import chunk_text
 from reranker.simple_reranker import SimpleReranker
 from retriever.faiss_store import FAISSStore
 
-# Load environment variables
 from dotenv import load_dotenv
-load_dotenv()
-
-
-# Load environment variables
-from dotenv import load_dotenv
-import os
 load_dotenv()
 
 
@@ -26,7 +20,9 @@ class DocuRAGPipeline:
     def __init__(self, embedding_model: str = None, llm_model: str = None):
         # Use environment variables with defaults
         embedding_model = embedding_model or os.getenv("EMBEDDING_MODEL", "all-MiniLM-L6-v2")
-        llm_model = llm_model or os.getenv("LLM_MODEL", "gpt-3.5-turbo")
+        use_ollama = os.getenv("USE_OLLAMA", "true").lower() == "true"
+        default_llm_model = "llama3:latest" if use_ollama else "gpt-3.5-turbo"
+        llm_model = llm_model or os.getenv("LLM_MODEL", default_llm_model)
         
         # Initialize each component of the RAG pipeline.
         self.embeddings = EmbeddingsFactory(model_name=embedding_model)
@@ -101,9 +97,6 @@ class DocuRAGPipeline:
         else:
             query_embedding = self.embeddings.embed_query(question)
             retrieved = self.store.similarity_search(query_embedding, k=top_k)
-
-        for doc in retrieved:
-            doc["embedding"] = self.embeddings.embed_documents([doc["text"]])[0]
 
         primary_query_embedding = self.embeddings.embed_query(question)
         reranked = self.reranker.rerank(retrieved, primary_query_embedding)

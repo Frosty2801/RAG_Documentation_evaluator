@@ -13,6 +13,7 @@ def check_environment():
     load_dotenv()
 
     use_ollama = os.getenv("USE_OLLAMA", "true").lower() == "true"
+    ollama_ready = not use_ollama
 
     if use_ollama:
         required_vars = []
@@ -31,12 +32,14 @@ def check_environment():
             result = subprocess.run(['ollama', 'list'], capture_output=True, text=True, timeout=5)
             if result.returncode == 0:
                 print("✅ Ollama: ejecutándose")
+                ollama_ready = True
                 # Check if the configured model is available
                 model_name = os.getenv("LLM_MODEL", "llama3:latest")
                 if model_name in result.stdout:
                     print(f"✅ Modelo {model_name}: disponible")
                 else:
                     print(f"⚠️  Modelo {model_name}: no encontrado (ejecuta: ollama pull {model_name})")
+                    ollama_ready = False
             else:
                 print("❌ Ollama: no está ejecutándose")
         except (subprocess.TimeoutExpired, FileNotFoundError):
@@ -66,12 +69,13 @@ def check_environment():
 
     print()
 
-    if missing_required:
-        print("❌ Variables requeridas faltantes:")
+    if missing_required or not ollama_ready:
+        print("❌ Configuración incompleta:")
         for var in missing_required:
             print(f"   - {var}")
         if use_ollama:
-            print("\nAsegúrate de que Ollama esté instalado y ejecutándose.")
+            print("\nAsegúrate de que Ollama esté instalado, ejecutándose y con el modelo configurado disponible.")
+            print("Inicia el servicio con: ollama serve")
             print("Instala modelos con: ollama pull <model_name>")
         else:
             print("\nEdita el archivo .env y configura las variables faltantes.")

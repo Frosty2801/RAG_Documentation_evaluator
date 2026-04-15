@@ -39,8 +39,12 @@ def groundedness_score(answer: str, context: str, llm_client: Optional[object] =
         "Devuelve un número entre 0 y 1 donde 1 significa totalmente sustentada y 0 significa no sustentada.\n\n"
         f"Contexto:\n{context}\n\nRespuesta:\n{answer}\n"
     )
-    response = llm_client.prompt(prompt)
+    if hasattr(llm_client, "invoke"):
+        response = llm_client.invoke(prompt)
+        response_text = getattr(response, "content", response)
+    else:
+        response_text = llm_client.prompt(prompt)
     try:
-        return float(response.strip())
+        return float(str(response_text).strip())
     except ValueError:
         return None

@@ -1,8 +1,8 @@
 [
   {
-    "question": "¿Qué es una red bridge en Docker?",
-    "expected_answer": "Una red bridge es un driver de red que permite la comunicación entre contenedores en el mismo host y aísla el tráfico de red.",
-    "relevant_docs": ["docker_networks.md", "container_networking.md"]
+    "question": "¿Qué es Python?",
+    "expected_answer": "Python es un lenguaje de programación de alto nivel, interpretado y de propósito general.",
+    "relevant_docs": ["test_document.md"]
   },
   {
     "question": "¿Para qué sirve el archivo README en un repositorio?",

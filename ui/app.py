@@ -16,14 +16,17 @@ st.set_page_config(page_title="DocuRAG Evaluator", layout="wide")
 st.title("DocuRAG con Evaluación")
 st.write("Haz preguntas sobre la documentación y mira las métricas de calidad.")
 
-# Initialize the pipeline once for the Streamlit session.
-pipeline = DocuRAGPipeline()
+# Keep the pipeline alive across Streamlit reruns.
+if "pipeline" not in st.session_state:
+    st.session_state.pipeline = DocuRAGPipeline()
+
+pipeline = st.session_state.pipeline
 
 with st.sidebar:
     st.header("Configuración")
     document_paths = st.text_area(
         "Rutas de documentos (una por línea)",
-        value="docs/docker_networks.md\ndocs/README.md",
+        value="docs/test_document.md\nREADME.md",
         height=120,
     ).splitlines()
     use_multi_query = st.checkbox("Use multi-query retrieval", value=False)
@@ -31,6 +34,7 @@ with st.sidebar:
         try:
             documents = pipeline.ingest_documents([path.strip() for path in document_paths if path.strip()])
             pipeline.build_index(documents)
+            st.session_state.pipeline = pipeline
             st.success(f"Indexados {len(documents)} fragmentos de texto.")
         except Exception as exc:
             st.error(f"Error: {exc}")
